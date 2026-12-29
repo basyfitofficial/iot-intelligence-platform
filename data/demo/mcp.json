@@ -1,0 +1,118 @@
+{
+  "transport": "MCP stdio",
+  "initialize": {
+    "server": "Basin replay",
+    "protocol": "2025-11-25"
+  },
+  "list_tools": [
+    "get_device_window",
+    "get_maintenance_events",
+    "get_peer_summary",
+    "search_manuals"
+  ],
+  "calls": [
+    {
+      "tool": "get_device_window",
+      "arguments": {
+        "request": {
+          "device": "P-017",
+          "cutoff": "2026-01-15T12:00:00Z",
+          "hours": 8
+        }
+      },
+      "ids": [
+        "EV-54da5762a00a6353",
+        "EV-66684f8aa861f78d",
+        "EV-b88f1b11b9d276fb",
+        "EV-d24dccf4908bf7a5",
+        "EV-bdff121e56128aa3",
+        "EV-778c57c7e12af3ec",
+        "EV-2ac9a502eaadc99f",
+        "EV-e9405917c9926f09",
+        "EV-998aa3592ef5aa46",
+        "EV-242ce9621b80f332",
+        "EV-9ed64b91cc50712e",
+        "EV-56a02446d8569091",
+        "EV-934ae6b622cdb07d",
+        "EV-bce5d45809ee0531",
+        "EV-4ec87380fd0a76a6",
+        "EV-95e495a931050ce4",
+        "EV-106c01f870fabbd0",
+        "EV-9d322eced52b3b90",
+        "EV-2e57f0741020d016",
+        "EV-52214071a7ff9c5f",
+        "EV-20ac13bc0e116643",
+        "EV-5b017e85bcdb378e",
+        "EV-9bd286afe0c4719b",
+        "EV-f41c41254a4c17f8",
+        "EV-a52679627dcdb36c",
+        "EV-86a3baed96351419",
+        "EV-fc9ba31fc9febe17",
+        "EV-3b0582f289a94ef9",
+        "EV-91c930e6475d6915",
+        "EV-86ee1a0b80ecc48f",
+        "EV-91720f444816b6a8",
+        "EV-ea725678b7f93d7d",
+        "EV-6b170e0eaedb6b7d"
+      ],
+      "validated": true
+    },
+    {
+      "tool": "get_peer_summary",
+      "arguments": {
+        "request": {
+          "device": "P-017",
+          "cutoff": "2026-01-15T12:00:00Z"
+        }
+      },
+      "ids": [
+        "EV-016e1a36e6385a02",
+        "EV-126cf60ec166969d",
+        "EV-1c2a8b7fa8f2c986",
+        "EV-528b4c42e72c7901",
+        "EV-59ac216c53d1c7fd",
+        "EV-68c452cf7160288e",
+        "EV-78d17ba717494686",
+        "EV-c45f8bc9703f6015",
+        "EV-c8c17f340202910c",
+        "EV-dcfbc851c63c7a07",
+        "EV-e681214062f41d44"
+      ],
+      "validated": true
+    },
+    {
+      "tool": "get_maintenance_events",
+      "arguments": {
+        "request": {
+          "device": "P-017",
+          "cutoff": "2026-01-15T12:00:00Z"
+        }
+      },
+      "ids": [
+        "LOG-P-017",
+        "LOG-417"
+      ],
+      "validated": true
+    },
+    {
+      "tool": "search_manuals",
+      "arguments": {
+        "request": {
+          "device": "P-017",
+          "cutoff": "2026-01-15T12:00:00Z",
+          "question": "Why was P-017 flagged?",
+          "limit": 3,
+          "lexical": false
+        }
+      },
+      "ids": [
+        "GUIDE.r2#drift",
+        "BULLETIN.r1#vibration",
+        "FLEET.r1#overview"
+      ],
+      "validated": true
+    }
+  ],
+  "invalid_rejected": true,
+  "priority": 93.6
+}

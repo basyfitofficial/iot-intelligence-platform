@@ -1,0 +1,76 @@
+[
+  [
+    "FLEET",
+    1,
+    "2025-10-01",
+    "*",
+    {
+      "overview": "The simulated R-series pump fleet uses bearing temperature, vibration, motor power and hydraulic load channels. All sites use the same fictional pump class.",
+      "load": "Load changes can raise bearing temperature during ordinary operation. A peer comparison uses simultaneous observations with similar loads."
+    }
+  ],
+  [
+    "GUIDE",
+    1,
+    "2025-11-01",
+    "*",
+    {
+      "drift": "Superseded simulated alert definition. Earlier exercises considered a single hot sample sufficient for review."
+    }
+  ],
+  [
+    "GUIDE",
+    2,
+    "2026-01-04",
+    "*",
+    {
+      "drift": "A persistent rise in bearing temperature alongside higher vibration supports review. Compare load-matched peers before attributing the change to a specific cause. These indicators cannot establish a bearing fault.",
+      "gaps": "Stale primary temperature withholds the assessment. Missing peer context reduces evidence coverage."
+    }
+  ],
+  [
+    "BULLETIN",
+    1,
+    "2026-01-07",
+    "*",
+    {
+      "vibration": "Elevated vibration can occur without a corresponding increase in heat. A conflicting trend is useful counterevidence in the simulated review."
+    }
+  ],
+  [
+    "SERVICE",
+    1,
+    "2026-01-13T22:30:00",
+    "P-017",
+    {
+      "inspection": "P-017 maintenance history includes simulated inspection LOG-417. No visible bearing wear was recorded. The inspection predates the later signal change."
+    }
+  ],
+  [
+    "SERVICE2",
+    1,
+    "2026-01-08T12:00:00",
+    "P-002",
+    {
+      "inspection": "P-002 maintenance history indicates a completed simulated service interval. Service observations are excluded from the running baseline."
+    }
+  ],
+  [
+    "POLICY",
+    1,
+    "2026-01-01",
+    "*",
+    {
+      "alerts": "A priority at or above 50 triggers a review flag when the evidence passes validation. The priority ranks simulated pumps and does not estimate failure probability."
+    }
+  ],
+  [
+    "BULLETIN",
+    2,
+    "2026-02-01",
+    "*",
+    {
+      "vibration": "A future exercise will change the comparison group. This bulletin is outside the replay."
+    }
+  ]
+]

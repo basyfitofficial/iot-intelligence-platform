@@ -1,0 +1,49 @@
+{
+  "dataset": "basin-1",
+  "first": "2026-01-11T00:00:00+00:00",
+  "last": "2026-01-16T00:00:00+00:00",
+  "stride_hours": 3,
+  "requests": 984,
+  "withheld": 2,
+  "issued_coverage": 0.998,
+  "detection": {
+    "cases": 982,
+    "positives": 37,
+    "true_positives": 12,
+    "false_alarms": 0,
+    "precision": 1.0,
+    "recall": 0.3243
+  },
+  "forecast": {
+    "cases": 953,
+    "positives": 18,
+    "true_positives": 6,
+    "false_alarms": 12,
+    "precision": 0.3333,
+    "recall": 0.3333
+  },
+  "persistence": {
+    "cases": 953,
+    "positives": 18,
+    "true_positives": 0,
+    "false_alarms": 0,
+    "precision": "insufficient data",
+    "recall": 0.0
+  },
+  "pending": 26,
+  "forecast_unissued": 5,
+  "forecast_coverage": 0.9949,
+  "retrieval": {
+    "questions": 12,
+    "modes": {
+      "Recorded LLM output": 2,
+      "Deterministic fallback": 10
+    },
+    "passage_recall_at_3": 1.0,
+    "verified_citation_rate": 1.0,
+    "unsupported_answer_rate": 0.0,
+    "unsupported": 4,
+    "correct_abstentions": 4,
+    "answered": 8
+  }
+}
