@@ -9,7 +9,7 @@ from .views import math_detail, sources
 
 REPO = "https://github.com/basyfitofficial/iot-intelligence-platform"
 LIVE = ""
-VERSION = "main"
+VERSION = "b460ed7c04bb100261b74c7b25128ac3ff610399"
 
 
 def diagram(labels, caption):

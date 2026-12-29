@@ -1,6 +1,6 @@
 # IoT Intelligence Platform
 
-**Created by Basem Moustafa** · Independent engineering portfolio · [Source](https://github.com/basyfitofficial/iot-intelligence-platform) · [Test suite](tests) · [Evaluation](data/demo/evaluation.json)
+**Created by Basem Moustafa** · Independent engineering portfolio · [Source](https://github.com/basyfitofficial/iot-intelligence-platform) · [Tested source](https://github.com/basyfitofficial/iot-intelligence-platform/tree/b460ed7c04bb100261b74c7b25128ac3ff610399) · [Test suite](tests) · [Evaluation](data/demo/evaluation.json)
 
 **Which pump should an operations manager review first?** At 12:00 UTC on 15 January 2026, P-017 ranks first at **93.6/100**. Its median bearing temperature rose 12.40 °C and vibration rose 3.01 mm/s. Eleven comparable pumps provide context. An earlier inspection found no visible wear. The simulator supports a closer look, without diagnosing a fault.
 
