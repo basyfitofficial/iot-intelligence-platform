@@ -1,5 +1,7 @@
 # IoT Intelligence Platform
 
+**[Open live demo](https://basem-iot-intelligence.streamlit.app/)** · [Investigate P-017 directly](https://basem-iot-intelligence.streamlit.app/?device=P-017) · No account or API key needed
+
 **Created by Basem Moustafa** · Independent engineering portfolio · [Source](https://github.com/basyfitofficial/iot-intelligence-platform) · [Tested source](https://github.com/basyfitofficial/iot-intelligence-platform/tree/b460ed7c04bb100261b74c7b25128ac3ff610399) · [Test suite](tests) · [Evaluation](data/demo/evaluation.json)
 
 **Which pump should an operations manager review first?** At 12:00 UTC on 15 January 2026, P-017 ranks first at **93.6/100**. Its median bearing temperature rose 12.40 °C and vibration rose 3.01 mm/s. Eleven comparable pumps provide context. An earlier inspection found no visible wear. The simulator supports a closer look, without diagnosing a fault.
@@ -106,6 +108,7 @@ ruff format --check .
 ruff check .
 python -m pytest -q
 python scripts/browser.py
+python scripts/browser.py https://basem-iot-intelligence.streamlit.app/
 ```
 
 The optional SQLite and ledger commands require unused output names. The browser test needs installed Chrome and the app running on port 8543. The standard suite runs without Chrome, a model or credentials. Local verification on Python 3.13.12 passed 15 tests with one opt-in test skipped. That Ollama test passed separately. Chrome exercised the desktop views, narrow layout, independent sessions, chart selection, failure controls, reset and JSON downloads. [GitHub Actions](https://github.com/basyfitofficial/iot-intelligence-platform/actions) lists any remote runs separately.

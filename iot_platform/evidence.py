@@ -1,4 +1,5 @@
 import json
+import platform
 from base64 import b64encode
 
 import streamlit as st
@@ -8,7 +9,7 @@ from .service import assess
 from .views import math_detail, sources
 
 REPO = "https://github.com/basyfitofficial/iot-intelligence-platform"
-LIVE = ""
+LIVE = "https://basem-iot-intelligence.streamlit.app/"
 VERSION = "b460ed7c04bb100261b74c7b25128ac3ff610399"
 
 
@@ -29,9 +30,8 @@ def links():
     st.markdown(
         f"[Source repository]({REPO}) · [Automated tests]({REPO}/tree/{VERSION}/tests) · [CI runs]({REPO}/actions)"
     )
-    if LIVE:
-        st.link_button("Open live demo", LIVE)
-    st.markdown("[Open featured investigation](?device=P-017)")
+    st.link_button("Open live demo", LIVE)
+    st.markdown(f"[Open featured investigation]({LIVE}?device=P-017)")
 
 
 def architecture():
@@ -126,6 +126,9 @@ def architecture():
         st.json(json.loads((DATA / "mcp.json").read_text()))
     st.markdown("### Implementation matrix")
     st.caption(
+        f"Source revision {VERSION[:7]} · 15 local checks passed plus a separate local Ollama test. Open CI runs for the current remote status."
+    )
+    st.caption(
         "A tool reads scoped data. A specialist computes a finding. The orchestrator schedules both. A constrained LLM selects IDs. A validator checks the choices before presenting source text."
     )
     for capability, path, test, example in [
@@ -147,7 +150,7 @@ def architecture():
         "A valid citation may still be a poor choice. Scoped retrieval can miss a passage and a simulated inspection can be wrong. No model text or probabilities enter the score. Invalid selections fall back to verified facts. Without relevant context the assistant abstains."
     )
     st.caption(
-        "Designed for free Streamlit Community Cloud · Python 3.13 · Rebuildable synthetic SQLite archive · Local HTTP and MCP integrations are optional."
+        f"Public demo on Streamlit Community Cloud · Runtime Python {platform.python_version()} · Rebuildable synthetic SQLite archive · Local HTTP and MCP integrations are optional."
     )
 
 
