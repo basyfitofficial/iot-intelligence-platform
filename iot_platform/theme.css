@@ -11,11 +11,12 @@
 [data-testid="stSidebar"] button[kind="tertiary"]:hover{background:#f4f8f9}
 .st-key-feature,.st-key-queue,.st-key-evidence,.st-key-graph,.st-key-panel{
  background:white;border:1px solid var(--line);border-radius:15px;padding:21px 23px;box-shadow:0 2px 3px #17354e05}
-.st-key-feature [data-testid="stVerticalBlock"], .st-key-queue [data-testid="stVerticalBlock"]{gap:9px}
+.st-key-feature[data-testid="stVerticalBlock"], .st-key-queue[data-testid="stVerticalBlock"]{gap:9px}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"]{gap:12px}
 [data-testid="stButton"] button,[data-testid="stDownloadButton"] button{font-weight:600}
 [data-testid="stMarkdownContainer"] h2{letter-spacing:-.6px;font-size:1.52rem;padding:0}
 [data-testid="stMarkdownContainer"] h3{font-size:1.1rem;padding:.4rem 0}
-[data-testid="stCaptionContainer"] p{color:var(--muted)}
+[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p{color:#405a6e!important;opacity:1!important}
 .heading,.line,.metricline,.brand,.chiprow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .heading{padding-bottom:7px}.title{font-weight:730;font-size:clamp(22px,2.15vw,35px);line-height:1.24;letter-spacing:-1.1px;margin:0}
 .desc,.foot,.sub{color:var(--muted);font-size:14px;line-height:1.45}
@@ -44,8 +45,14 @@
 [data-testid="stSidebarUserContent"]{padding:0!important}
 [data-testid="stSidebar"] .brand{margin-bottom:6px}
 [data-testid="stSidebar"] hr{margin:12px 0}
-[data-testid="stCaptionContainer"] p, [data-testid="stCaptionContainer"]{color:#496374!important}
 @media(max-width:640px){.st-key-filters [data-testid="stVerticalBlock"]{min-width:100%}}
-[data-testid="stCaptionContainer"] p, [data-testid="stCaptionContainer"] *{color:#465d70!important;opacity:1!important}
 [data-testid="stSidebar"] button>div{justify-content:flex-start!important}
 @media(max-width:640px){.st-key-filters>div:first-child{flex-basis:100%!important;min-width:100%!important}.stats{padding:13px 0}.st-key-feature .metricline strong{font-size:16px}.st-key-feature .metricline{gap:8px}.st-key-feature .metricline .sub{font-size:12px}}
+.decisionline {border-left:3px solid var(--teal);background:#e6f3f1;padding:9px 13px;border-radius:0 7px 7px 0;color:#143e49;font-size:15px;font-weight:600}
+[data-testid="stMainBlockContainer"]{padding-top:2.75rem}
+.st-key-shortcuts button,.st-key-shortcuts a{min-height:28px;padding:2px 7px;color:#075f5a}
+.st-key-shortcuts button p,.st-key-shortcuts a p{font-size:14px;font-weight:600}
+.stats{padding:12px 0}
+.st-key-feature,.st-key-queue{padding-top:15px}
+.st-key-feature .stButton button{min-height:39px}
+@media(max-width:640px){.st-key-shortcuts button,.st-key-shortcuts a{padding:1px 5px}.st-key-shortcuts button p,.st-key-shortcuts a p{font-size:13px}.heading{gap:7px}.decisionline{font-size:14px}}

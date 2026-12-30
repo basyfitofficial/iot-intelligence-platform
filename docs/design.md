@@ -42,3 +42,13 @@ A one-month scenario with 8 hours at $2,000/hour yields $16,000 exposure. At 25%
 ## Proposed deployment
 
 A future MQTT gateway could send authenticated events through Azure IoT Hub to a Fabric lakehouse. Managed identity, scoped read-only MCP endpoints, observability, retention controls and an operator approval process would be required. No cloud ingestion, plant connectivity or equipment actuation is configured.
+
+## Interactive evidence in the review build
+
+The Streamlit session owns one assessment for a device, UTC cutoff, fault scenario, dataset and policy, plus a site filter. A new selection invalidates prior answers, citations, question history and follow-up context. The run ID prevents a late result from a previous assessment from replacing the active answer. Session history is separate from the active export. The site filter limits fleet ranking. All 24 synthetic pumps are publicly visible. A site filter is not an access control.
+
+The [typed router](../iot_platform/questions.py) parses one bounded question into a metric, aggregation, timestamp and intent. Streamlit and FastAPI call the [same service](../iot_platform/knowledge.py). Latest samples come from the selected run. An explicit UTC sample uses only revisions eligible by the active cutoff. An “as of” timestamp also bounds receipt time at that instant. No missing exact sample is interpolated. A historical reading cannot reinstate a withheld score. For a historical trend or decision, move the replay clock to that cutoff.
+
+Numeric observations never come from document similarity or model output. An operator can expand the raw receipt history, eligible revision and active scoring factors separately. A scoped guide can supplement a measurement. The original fixed passage questions remain a separate evaluation of retrieval and evidence selection. [Authored answer checks](../iot_platform/evaluation/answers.py) cover new wording, receipt IDs, scoped changes and abstention. The rules have a finite vocabulary, support one channel at a time and can request clarification. Free-form diagnosis and exact failure times are unsupported.
+
+The original reference report retains its historical terms. The [versioned comparison](experiment-v2.md) computes full matrices, denominators, excluded cases and threshold curves offline. The dashboard reads small JSON reports. The monthly calculator divides modeled net benefit by intervention plus platform cost for ROI. Break-even divides that cost by gross exposure. Zero denominators are undefined. Per-check error costs compare paired samples within one period and stay outside monthly totals.

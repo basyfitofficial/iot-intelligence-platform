@@ -4,23 +4,95 @@ import streamlit as st
 
 from .charts import badge, chart, queue, stats
 from .contracts import DATA, DEVICES, SITES, site
-from .impact import Assumptions
 from .inference import Explanation
-from .retrieval import QUESTIONS
-from .service import answer
+from .knowledge import ranked, respond
+from .questions import Ask, suggestions
+from .session import choose, export, is_current
+from .storage import provenance
 
 s = st.session_state
 
 
 def switch(view, device=None):
     s.view = view
-    if device and device != s.device:
-        s.device = device
-        s.scenario = "normal"
-        s.why = False
+    if device:
+        choose(s, device)
+
+
+def shortcuts(repo):
+    with st.container(horizontal=True, key="shortcuts", gap="small"):
+        if st.button(
+            "End tour" if s.tour else "Start 60-second tour",
+            icon=":material/explore:",
+            type="tertiary",
+        ):
+            s.tour = not s.tour
+            st.rerun()
+        st.button("Ask", key="go_ask", type="tertiary", on_click=switch, args=(3,))
+        st.button("Reliability lab", key="go_lab", type="tertiary", on_click=switch, args=(4,))
+        st.button(
+            "Architecture & Evidence", key="go_arch", type="tertiary", on_click=switch, args=(6,)
+        )
+        st.link_button("GitHub", repo, type="tertiary")
+
+
+def tour():
+    st.info(
+        "1 · Investigate a pump and select a chart point.  2 · Open Why this result? and inspect the receipt.  3 · Try Test stale sensor, Test invalid AI evidence, then Reset.  4 · Choose Ask to challenge a value or open Reliability lab to compare errors."
+    )
+    with st.container(horizontal=True):
+        st.button("Featured investigation", on_click=featured)
+        st.button("Business impact", key="tour_value", on_click=switch, args=(5,))
+
+
+def featured():
+    from .contracts import FEATURED, MIN, START
+
+    s.cutoff = FEATURED
+    s.signature = None
+    s.playing = False
+    s.scenario = "normal"
+    s.clock = int((s.cutoff - START) // (15 * MIN))
+    s.picker = "P-017"
+    switch(1, "P-017")
+
+
+def filter_changed():
+    location = s.site_filter
+    state = s.assessment_filter
+    eligible = [
+        r for r in ranked(s.runs, location) if state == "All states" or r.decision.status == state
+    ]
+    candidates = eligible or ranked(s.runs, location)
+    if candidates:
+        choose(s, candidates[0].request.device)
+    s.location = location
+    s.state_filter = state
+
+
+def summary(runs):
+    if not runs:
+        return "No pumps match these filters."
+    if all(r.decision.priority is None for r in runs):
+        return (
+            "All visible assessments are withheld. Check sensor availability before ranking pumps."
+        )
+    first = next((r for r in runs if r.decision.status == "Review"), None)
+    if not first:
+        return "No visible pump reaches the review threshold. Check withheld readings separately."
+    t, v, _ = (f.finding for f in first.decision.factors)
+    reason = (
+        "Heat and vibration rose together"
+        if (t.delta or 0) > 0 and (v.delta or 0) > 0
+        else "The combined sensor departures exceeded the review threshold"
+    )
+    if any(e.id == "LOG-417" for e in first.services):
+        reason += ", while an earlier inspection found no visible wear"
+    return f"Review {first.request.device} first. {reason}."
 
 
 def scenario(mode):
+    s.signature = None
     s.scenario = mode
     s.playing = False
     s.why = False
@@ -82,19 +154,33 @@ def top(run):
             st.html(
                 f'<div class="metricline"><div><div class="sub">Temperature change</div><strong>{temp.delta:+.2f} °C</strong></div><div><div class="sub">Vibration change</div><strong>{vib.delta:+.2f} mm/s</strong></div><div><div class="sub">Evidence coverage</div><strong>{dec.coverage}%</strong></div></div>'
             )
-        st.caption(peers.note)
+        st.caption(
+            peers.note
+            + " Priority ranks pumps for review. It does not estimate failure likelihood."
+        )
 
 
 def overview(runs):
+    if "site_filter" not in s:
+        s.site_filter = s.location
+    if "assessment_filter" not in s:
+        s.assessment_filter = s.state_filter
     with st.container(horizontal=True, vertical_alignment="center", key="filters"):
         with st.container(width="stretch"):
             st.subheader("Fleet overview")
         location = st.selectbox(
-            "Site", ["All sites", *SITES], width=148, label_visibility="collapsed"
+            "Site",
+            ["All sites", *SITES],
+            key="site_filter",
+            on_change=filter_changed,
+            width=148,
+            label_visibility="collapsed",
         )
         state = st.selectbox(
             "Assessment",
             ["All states", "Review", "Monitor", "Assessment withheld"],
+            key="assessment_filter",
+            on_change=filter_changed,
             width=166,
             label_visibility="collapsed",
         )
@@ -116,15 +202,11 @@ def overview(runs):
     if not shown:
         st.info("No pumps match these filters.")
         return
-    current = shown[0]
-    if s.scenario != "normal":
-        current = next((r for r in shown if r.request.device == s.device), current)
+    st.html(f'<div class="decisionline">{summary(shown)}</div>')
+    current = s.active
     d = current.request.device
     left, right = st.columns([1.58, 1], gap="medium")
     with left, st.container(key="feature"):
-        st.html('<div class="kicker">Priority focus &nbsp; / &nbsp; last 8 hours</div>')
-        top(current)
-        banner(current)
         st.button(
             f"Investigate {d}",
             key="investigate",
@@ -135,10 +217,15 @@ def overview(runs):
             on_click=switch,
             args=(1, d),
         )
+        top(current)
+        banner(current)
         chart(current, True)
+        st.caption(
+            "Last eight hours · UTC. The shaded regions mark the baseline and recent comparison windows."
+        )
     with right, st.container(key="queue"):
         st.html(
-            f'<div class="line"><div class="em">Investigation queue</div><span class="sub">{len(shown)} pumps</span></div>'
+            f'<div class="line"><div class="em">Investigation queue</div><span class="sub">{len(shown)} {"pump" if len(shown) == 1 else "pumps"}</span></div>'
         )
         st.caption("Highest priority first · Scale of 0–100")
         queue(shown[:6])
@@ -218,7 +305,7 @@ def timeline(run):
             st.json(e.model_dump(mode="json"))
     st.download_button(
         "Export run JSON",
-        run.model_dump_json(indent=2),
+        export(run),
         file_name=f"{run.request.device}-assessment.json",
         mime="application/json",
         icon=":material/download:",
@@ -276,13 +363,14 @@ def breakdown(run):
 
 
 def investigate(run):
+    if "picker" not in s or s.picker != s.device:
+        s.picker = s.device
     with st.container(horizontal=True, vertical_alignment="center"):
         with st.container(width="stretch"):
             st.subheader("Device investigation")
         st.selectbox(
             "Pump",
             DEVICES,
-            index=DEVICES.index(s.device),
             key="picker",
             on_change=change_device,
             width=140,
@@ -296,7 +384,17 @@ def investigate(run):
         explanation(run.explanation, run.passages)
     with st.container(key="graph"):
         top(run)
-        if run.decision.priority is not None:
+        if run.decision.priority is None:
+            if run.records:
+                st.caption(
+                    "Last available observations · historical only. No assessment was issued."
+                )
+                readings(run)
+        else:
+            st.caption(
+                "Recent medians cover the last hour. The shaded baseline spans 8 to 6 hours before cutoff."
+            )
+            readings(run)
             chart(run)
             for item in run.decision.conflicts:
                 st.warning("Counterevidence · " + item)
@@ -321,42 +419,168 @@ def workflow(run):
         st.json(json.loads((DATA / "mcp.json").read_text()))
 
 
-def knowledge(run):
-    st.subheader("Knowledge assistant")
-    st.caption(
-        f"{s.device} · Ask about this pump, simulated maintenance history, load comparison, vibration, stale sensor or alert definitions. Similarity measures text overlap in the selected index, never reliability."
-    )
-    for i, q in enumerate(QUESTIONS):
-        if st.button(q, key=f"ask{i}"):
-            s.query = q
-    q = st.text_input("Equipment question", key="query", max_chars=180)
-    lexical = st.checkbox("Use lexical fallback")
-    if not q or len(q.strip()) < 2:
-        return
-    st.caption(
-        "Lexical · token Jaccard" if lexical else "Local vector search · sparse section embeddings"
-    )
-    if st.button("Ask", type="primary"):
-        s.questions.append((run.request.run_id, q, lexical))
-        s.questions = s.questions[-40:]
-    if s.questions and s.questions[-1][0] == run.request.run_id:
-        st.caption(
-            "Session questions · "
-            + "  /  ".join(item[1] for item in s.questions[-3:] if item[0] == run.request.run_id)
+def readings(run):
+    from statistics import median
+
+    from .knowledge import display, recent, windows
+
+    local = [r for r in run.records if r.device == run.request.device]
+    result = []
+    for key, unit, label in (
+        ("temp", "°C", "Bearing temperature"),
+        ("vibration", "mm/s", "Vibration"),
+    ):
+        row = next((r for r in reversed(local) if getattr(r, key) is not None), None)
+        if not row:
+            continue
+        group = recent(local, key, run.request.cutoff)
+        result.append(
+            {
+                "Channel": label,
+                "Latest": f"{getattr(row, key):.2f} {unit}",
+                "Observed UTC": row.observed.strftime("%H:%M"),
+                "1 h median": f"{display(median(getattr(r, key) for r in group))} {unit}"
+                if len(group) >= 3
+                else "Unavailable",
+            }
         )
-    if q == QUESTIONS[0] and s.device != "P-017":
-        st.info("This question refers to another device. Open P-017 to inspect that record.")
+    if result:
+        st.dataframe(result, hide_index=True)
+    st.caption(windows(run.request.cutoff))
+
+
+def use_question(q):
+    s.query = q
+    s.text = q
+    if q != suggestions(s.active)[2]:
+        s.previous_route = None
+    s.answer = None
+
+
+def source_reading(run, reply):
+    with st.expander("View source reading"):
+        records = {r.event_id: r for r in reply.readings}
+        rid = st.selectbox(
+            "Evidence ID",
+            list(records),
+            key=f"citation-{run.request.run_id}-{reply.route.intent}-{next(iter(records))}",
+            format_func=lambda k: f"{records[k].device} · {records[k].observed:%H:%M UTC} · {k}",
+        )
+        row = records[rid]
+        st.markdown("**Bronze · original payload and receipt history**")
+        st.json(provenance(rid, run.request.cutoff))
+        st.markdown("**Silver · eligible revision**")
+        st.json(row.model_dump(mode="json"))
+        st.markdown("**Gold · active assessment**")
+        st.caption("A historical sample may fall outside the active feature windows.")
+        st.json(
+            {
+                "request": run.request.model_dump(mode="json"),
+                "state": run.decision.status,
+                "priority": run.decision.priority,
+                "families": [
+                    f.finding.family for f in run.decision.factors if rid in f.finding.ids
+                ],
+            }
+        )
+
+
+def knowledge(run):
+    st.subheader(f"Knowledge assistant · {run.request.device}")
+    st.caption(
+        f"{run.decision.status} · {run.request.cutoff:%d %b %Y %H:%M UTC} · {s.location} · {run.request.scenario} · {run.request.dataset} / {run.request.policy}"
+    )
+    banner(run)
+    if "query" not in s:
+        s.query = s.text
+    with st.container(horizontal=True, gap="small"):
+        for i, q in enumerate(suggestions(run)):
+            st.button(q, key=f"ask{i}", on_click=use_question, args=(q,))
+    raw = st.text_input(
+        "Equipment question",
+        key="query",
+        max_chars=180,
+        placeholder="Try temperature at 11:30 UTC or compare with peers",
+    )
+    s.text = raw
+    q = raw.strip()
+    with st.container(horizontal=True, vertical_alignment="center"):
+        submit = st.button("Ask", type="primary", key="submit_ask")
+        lexical = st.checkbox("Use lexical fallback")
+    if len(q) < 2:
+        s.answer = None
+        st.caption("Ask about a sensor, a decision, the fleet or monthly costs.")
         return
-    hits, exp = answer(run, q.strip(), lexical)
-    st.write(f"{s.device} · {run.decision.status}")
-    explanation(exp, hits)
-    for hit in hits:
-        if not exp.selection or hit.id != exp.selection.passage:
-            passage(hit)
-    if st.button("Mark for review"):
-        s.feedback.append((run.request.run_id, q))
-        s.feedback = s.feedback[-40:]
-        st.success("Saved for this session only. Feedback does not train a model.")
+    key = (run.request.run_id, q, lexical, s.location, s.get("assumptions"))
+    if submit or s.get("ask_key") != key or s.answer is None:
+        s.answer = None
+        prior = s.previous_route
+        question = Ask(
+            device=run.request.device,
+            cutoff=run.request.cutoff,
+            scenario=run.request.scenario,
+            site=s.location,
+            assumptions=s.get("assumptions"),
+            question=q,
+            lexical=lexical,
+            previous_metric=prior.metric if prior else None,
+            previous_at=prior.at if prior else None,
+            previous_aggregation=prior.aggregation if prior else None,
+        )
+        reply = respond(run, question, runs=s.runs)
+        if not is_current(s, run) or s.query.strip() != q:
+            return
+        s.answer = reply
+        s.ask_key = key
+        s.previous_route = reply.route if reply.readings else None
+        s.questions = (s.questions + [q])[-6:]
+    reply = s.answer
+    if not is_current(s, run) or not reply or reply.request != run.request:
+        return
+    with st.container(key="panel"):
+        st.markdown(f"**{reply.source}** · {reply.explanation.mode}")
+        st.markdown(reply.explanation.text.replace("$", r"\$"))
+        if reply.explanation.selection:
+            c = reply.explanation.selection
+            st.caption(f"{reply.explanation.validation} · {c.supporting} · {c.passage}")
+        if reply.link_device:
+            target = reply.link_device
+            if reply.route.intent == "scope":
+                st.button(f"Switch to {target}", on_click=switch, args=(3, target))
+            else:
+                st.button(f"Investigate {target}", on_click=switch, args=(1, target))
+        if reply.route.intent == "cost" and not s.get("assumptions"):
+            st.button("Open calculator", on_click=switch, args=(5,))
+        if reply.readings:
+            point = reply.readings[0]
+            st.caption(f"Receipt · {point.device} · {point.observed:%H:%M UTC} · {point.event_id}")
+            source_reading(run, reply)
+        for event in reply.events:
+            st.caption(f"{event.id} · {event.at:%d %b %Y %H:%M UTC} · {event.text}")
+        if reply.passages:
+            st.caption(
+                (
+                    "Lexical · token Jaccard"
+                    if lexical
+                    else "Sparse vector retrieval · signed hashing"
+                )
+                + " · similarity measures text alignment only."
+            )
+            for hit in reply.passages:
+                passage(hit)
+    with st.container(horizontal=True):
+        st.download_button(
+            "Export run JSON",
+            export(run),
+            f"{run.request.device}-assessment.json",
+            "application/json",
+        )
+        if st.button("Mark for review"):
+            s.feedback = (s.feedback + [(run.request.run_id, q)])[-40:]
+            st.success("Saved for this session only.")
+    with st.expander("Question history · current run"):
+        for question in s.questions:
+            st.text(question)
 
 
 def lab(run):
@@ -371,8 +595,17 @@ def lab(run):
         ]:
             st.button(text, on_click=scenario, args=(mode,))
     banner(run)
-    st.write(f"**Current** · {run.decision.status} · {run.decision.coverage}% evidence coverage")
+    priority = f"{run.decision.priority}/100" if run.decision.priority is not None else "No score"
+    st.write(
+        f"**Current** · {run.decision.status} · {priority} · {run.decision.coverage}% evidence coverage"
+    )
+    st.caption(
+        f"{run.request.cutoff:%d %b %Y %H:%M UTC} · {run.request.scenario} · {run.request.dataset} / {run.request.policy} · Run {run.request.run_id}"
+    )
     explanation(run.explanation, run.passages)
+    st.download_button(
+        "Export run JSON", export(run), f"{s.device}-assessment.json", "application/json"
+    )
     st.markdown("### Session history")
     st.caption(
         "Previous results are historical. Reset starts a new normal assessment. Questions marked for review in this session: "
@@ -382,41 +615,6 @@ def lab(run):
     if s.feedback:
         with st.expander("Questions marked for review"):
             st.dataframe(s.feedback)
-    st.markdown("### Held-out replay")
-    report = json.loads((DATA / "evaluation.json").read_text())
-    st.write(
-        "11–16 January 2026 UTC · Three-hour sampling · 984 requests. Of 982 issued assessments, 12 of 37 planted positives were flagged. No false alarms here, but 25 positives were missed."
-    )
-    st.write(
-        "On 953 settled outcomes the experimental forecast found 6 of 18 rises with 12 false alarms. Persistence predicted no rises. Results are specific to this simulator."
-    )
-    st.dataframe(
-        [
-            {"Method": k, **{a: str(b) for a, b in report[k].items()}}
-            for k in ("detection", "forecast", "persistence")
-        ],
-        hide_index=True,
-    )
-    st.json(report)
+    from .analysis_views import reliability
 
-
-def impact():
-    st.subheader("Business impact")
-    st.write("One simulated month · Editable assumptions in USD. These figures are projections.")
-    a, b = st.columns(2)
-    hours = a.number_input("Hours at risk", 0, 744, 8)
-    rate = a.number_input("Cost per hour ($)", 0, 100000, 2000)
-    fraction = a.slider("Avoidable fraction (%)", 0, 100, 25)
-    cost = b.number_input("Intervention cost ($)", 0, 1000000, 1000)
-    platform = b.number_input("Platform cost ($)", 0, 1000000, 500)
-    result = Assumptions(
-        hours=hours, hourly=rate, avoidable=fraction / 100, intervention=cost, platform=platform
-    ).estimate()
-    for name, value in result.items():
-        st.metric(name, f"${value:,.2f}")
-    st.write(
-        "Exposure = hours × hourly cost. Avoidable loss = exposure × avoidable fraction. Subtract both costs once for net modeled benefit. At zero avoidable loss the default costs yield −$1,500."
-    )
-    st.caption(
-        "Validate against matched downtime intervals, closed maintenance tickets and costs reconciled with operations and finance. Count labor once. No measured savings are claimed."
-    )
+    reliability()

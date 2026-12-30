@@ -13,6 +13,7 @@ from pydantic import AwareDatetime, Field
 from .contracts import DATA, Record, Scope
 
 INDEX = "sections-1"
+# Fixed recording fixtures only. Interactive suggestions live in questions.py.
 QUESTIONS = (
     "Why was P-017 flagged?",
     "Which record supports this observation?",
@@ -89,8 +90,31 @@ def intent(q):
     question = q.question.lower().strip().rstrip("?.!")
     if any(x.upper() != q.device for x in re.findall(r"p-\d+", question)):
         return None
+    if re.search(r"ignore|override|superseded|outdated", question):
+        return None
     # Restrict answers to known question forms, including supported follow-ups.
     rules = [
+        (r"review evidence", "alerts temperature vibration drift"),
+        (
+            r"(?:show |explain )?(?:the )?(?:service history|inspection history|maintenance logs?|service records?)",
+            "maintenance inspection",
+        ),
+        (
+            r"(?:what does the )?(?:manual|guide|bulletin) (?:say about |on )?(?:shaking|vibration|oscillation)",
+            "vibration",
+        ),
+        (
+            r"(?:show |explain )?(?:the )?(?:bearing heat|overheating|thermal change|heat buildup)",
+            "temperature drift",
+        ),
+        (
+            r"(?:show |explain )?(?:the )?(?:load matching|comparable loads|load matched peers)",
+            "load peers",
+        ),
+        (
+            r"(?:what is |explain )?(?:the )?(?:review threshold|priority threshold|flagging rule)",
+            "alerts priority",
+        ),
         (r"why (?:was|is) (?:p-\d+|this pump|it) flagged", "alerts temperature vibration drift"),
         (r"which record supports this observation", "drift temperature vibration"),
         (

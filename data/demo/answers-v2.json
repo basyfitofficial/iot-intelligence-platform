@@ -1,0 +1,10 @@
+{
+  "version": "answers-v2",
+  "dataset": "basin-1",
+  "cutoff": "2026-01-15T12:00:00+00:00",
+  "answerable": 15,
+  "unsupported": 9,
+  "correct": 15,
+  "abstained": 9,
+  "failures": []
+}

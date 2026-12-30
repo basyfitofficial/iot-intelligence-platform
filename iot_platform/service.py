@@ -56,19 +56,29 @@ def question_body(run, question, hits):
 
 
 def answer(run, question, lexical=False, provider=None, limit=3):
+    """Preserve the two-field Python API while sharing the typed router."""
+    from .knowledge import respond
+    from .questions import Ask
+
     req = run.request
-    hits = tools.search_manuals(
-        Query(device=req.device, cutoff=req.cutoff, question=question, lexical=lexical, limit=limit)
-    ).hits
-    if run.decision.priority is None:
-        return hits, run.explanation
-    return hits, select(question_body(run, question, hits), req.scenario, provider)
+    result = respond(
+        run,
+        Ask(
+            device=req.device,
+            cutoff=req.cutoff,
+            scenario=req.scenario,
+            question=question,
+            lexical=lexical,
+            limit=limit,
+        ),
+        provider=provider,
+    )
+    return result.passages, result.explanation
 
 
 async def analyze(req: Request, client=None, provider=None, explain=True):
     trace = []
     scope = Scope(device=req.device, cutoff=req.cutoff)
-    question = f"Why was {req.device} flagged?"
 
     def log(step, kind, start, summary, ids=(), ok=True, conflict=False, **kwargs):
         return Event(
@@ -179,7 +189,7 @@ async def analyze(req: Request, client=None, provider=None, explain=True):
         replies = await asyncio.gather(
             fetch("get_peer_summary", scope),
             fetch("get_maintenance_events", scope),
-            fetch("search_manuals", Query(**scope.model_dump(), question=question)),
+            fetch("search_manuals", Query(**scope.model_dump(), question="review evidence")),
         )
         trace.extend(event for _, event in replies)
         ps, logs, docs = (v for v, _ in replies)
@@ -246,6 +256,11 @@ async def analyze(req: Request, client=None, provider=None, explain=True):
             text=" ".join(decision.reasons) or "Evaluation only",
         )
     else:
+        question = (
+            f"Why was {req.device} flagged?"
+            if decision.status == "Review"
+            else f"Why is {req.device} being monitored?"
+        )
         body = payload(req, question, *facts(decision, events), hits)
         if provider or os.getenv("IOT_INFERENCE") == "local":
             try:

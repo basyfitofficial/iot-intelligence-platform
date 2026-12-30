@@ -99,7 +99,7 @@ def select(body, scenario="normal", provider=None):
             mode = "Live local Ollama" if provider is None or provider is ollama else "Test adapter"
         else:
             path = DATA / "recordings.json"
-            if path.exists():
+            if scenario == "normal" and path.exists():
                 raw = json.loads(path.read_text()).get(key)
             if raw is not None:
                 mode = "Recorded LLM output"

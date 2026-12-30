@@ -1,3 +1,6 @@
+# Complete the import under Python's module lock before concurrent Plotly
+# sessions can inspect a partially loaded pandas module via sys.modules.
+import pandas  # noqa: F401
 import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots

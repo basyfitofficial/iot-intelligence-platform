@@ -40,6 +40,7 @@ def smoke(url, shot):
         a, b = open_app(a, url), open_app(b, url)
         for page in (a, b):
             verify(page, "Investigate P-017")
+            assert not page.locator('[data-testid="stException"]').count()
             page.locator(".scatterlayer .point").first.wait_for()
             page.wait_for_timeout(800)
             assert "93.6" in page.locator("body").inner_text()

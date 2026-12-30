@@ -5,7 +5,9 @@ import json
 from collections import Counter
 
 from ..contracts import DATA, DATASET, END, MIN, START, Request
-from ..service import answer, assess, fleet
+from ..inference import select
+from ..retrieval import Query, search
+from ..service import assess, fleet, question_body
 from ..storage import snapshot
 from .labels import CASES, abnormal
 
@@ -33,7 +35,9 @@ def retrieval():
     modes = Counter()
     relevant = found = valid = answers = unsupported = errors = abstentions = 0
     for q, expected in CASES:
-        hits, exp = answer(run, q)
+        # Frozen v1 passage-selection benchmark, independent of the interactive router.
+        hits = search(Query(question=q))
+        exp = select(question_body(run, q, hits))
         modes[exp.mode] += 1
         ids = {h.id for h in hits}
         relevant += len(expected)

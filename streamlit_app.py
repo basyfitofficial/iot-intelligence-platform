@@ -1,12 +1,11 @@
-import asyncio
 from datetime import timedelta
 from pathlib import Path
 
 import streamlit as st
 
 from iot_platform import evidence, views
-from iot_platform.contracts import END, FEATURED, MIN, START
-from iot_platform.service import fleet
+from iot_platform.contracts import DEVICES, END, FEATURED, MIN, START, Scope
+from iot_platform.session import activate
 from iot_platform.storage import Gold
 
 st.set_page_config(
@@ -36,8 +35,14 @@ icons = [
 ]
 if "gold" not in s:
     s.gold = Gold()
-    s.view = 1 if st.query_params.get("device") == "P-017" else 0
-    s.device = "P-017"
+    target = st.query_params.get("device")
+    s.view = 1 if target in DEVICES else 0
+    s.device = target if target in DEVICES else "P-017"
+    s.location = "All sites"
+    s.state_filter = "All states"
+    s.tour = False
+    if target and target not in DEVICES:
+        st.warning("Requested pump unavailable. Showing fleet overview.")
     s.scenario = "normal"
     s.cutoff = FEATURED
     s.why = False
@@ -45,23 +50,38 @@ if "gold" not in s:
     s.questions = []
     s.feedback = []
     s.playing = False
-    s.query = "Why was P-017 flagged?"
+    if st.query_params.get("cutoff"):
+        try:
+            t = Scope(cutoff=st.query_params["cutoff"]).cutoff
+            if t.minute % 15:
+                raise ValueError
+            s.cutoff = t
+        except ValueError:
+            st.warning("Invalid replay cutoff. Showing default time.")
 
 
 def reset():
+    s.signature = None
+    s.location = "All sites"
+    s.state_filter = "All states"
+    # Push the reset to the browser as well as the Python state. Deleting a
+    # widget key lets the frontend send back its previous filter on navigation.
+    s.site_filter = s.location
+    s.assessment_filter = s.state_filter
+    s.tour = False
     s.cutoff = FEATURED
     s.device = "P-017"
     s.scenario = "normal"
     s.playing = False
     s.why = False
-    s.pop("clock", None)
-    s.pop("picker", None)
+    s.clock = int((s.cutoff - START) // (15 * MIN))
+    s.picker = s.device
     s.view = 0
 
 
 def step():
     s.cutoff = min(END, s.cutoff + 15 * MIN)
-    s.pop("clock", None)
+    s.clock = int((s.cutoff - START) // (15 * MIN))
     s.why = False
     if s.cutoff == END:
         s.playing = False
@@ -108,11 +128,12 @@ with st.sidebar:
         )
         st.button("+15 min", on_click=step, disabled=s.cutoff == END)
     with st.expander("Change replay time"):
+        if "clock" not in s:
+            s.clock = int((s.cutoff - START) // (15 * MIN))
         st.slider(
             "15-minute interval",
             32,
             1440,
-            int((s.cutoff - START) // (15 * MIN)),
             key="clock",
             on_change=change_time,
         )
@@ -138,30 +159,14 @@ def clock():
 
 clock()
 
-signature = (s.device, s.cutoff, s.scenario)
-if s.get("signature") != signature:
-    s.runs = asyncio.run(fleet(s.cutoff, s.device, s.scenario))
-    s.reference = s.gold.fleet(s.runs)
-    s.signature = signature
-    selected = next(r for r in s.runs if r.request.device == s.device)
-    s.history.append(
-        {
-            "Pump": s.device,
-            "Cutoff UTC": s.cutoff.strftime("%d %b %H:%M"),
-            "Test": s.scenario,
-            "State": selected.decision.status,
-            "Priority": selected.decision.priority,
-            "Coverage %": selected.decision.coverage,
-            "Snapshot": s.reference[:12],
-        }
-    )
-    s.history = s.history[-40:]
-    if len(s.history) == 40 and s.gold.db.execute("SELECT COUNT(*) FROM fleet").fetchone()[0] > 40:
-        s.gold = Gold()
-        s.gold.fleet(s.runs)
-run = next(r for r in s.runs if r.request.device == s.device)
+run = activate(s)
+if run is None:
+    st.stop()
 st.html(f"""<div class="heading"><div><h1 class="title">IoT Intelligence Platform</h1><div class="desc">Created by Basem Moustafa</div></div>
 <div class="stamp"><span class="pill">Synthetic telemetry • replay</span><div class="desc">{s.cutoff:%d %b %Y · %H:%M UTC} &nbsp; / &nbsp; In-process tools</div></div></div>""")
+views.shortcuts(evidence.REPO)
+if s.tour:
+    views.tour()
 if s.view == 0:
     views.overview(s.runs)
 elif s.view == 1:
@@ -173,8 +178,10 @@ elif s.view == 3:
 elif s.view == 4:
     views.lab(run)
 elif s.view == 5:
-    views.impact()
+    from iot_platform.analysis_views import impact
+
+    impact()
 elif s.view == 6:
-    evidence.architecture()
+    evidence.architecture(run)
 else:
     evidence.about()

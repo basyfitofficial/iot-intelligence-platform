@@ -1,0 +1,291 @@
+{
+  "version": "comparison-v2",
+  "dataset": "basin-1",
+  "policy": "review-1",
+  "seed": 631,
+  "ledger_sha256": "31ea2b652e4290592b0492acc591f22208a4fb29423f0bcf8ae5da55d7a1f612",
+  "development": {
+    "first": "2026-01-02T00:00:00+00:00",
+    "last": "2026-01-05T21:00:00+00:00",
+    "requests": 768,
+    "withheld": 0,
+    "unissued": 0,
+    "pending": 0,
+    "issued_coverage": 100.0,
+    "review_coverage": 100.0,
+    "detection": {
+      "n": 768,
+      "tp": 6,
+      "fp": 0,
+      "fn": 6,
+      "tn": 756,
+      "positives": 12,
+      "precision": 100.0,
+      "recall": 50.0,
+      "alerts_per_100": 0.78
+    },
+    "forecast": {
+      "n": 768,
+      "tp": 4,
+      "fp": 7,
+      "fn": 7,
+      "tn": 750,
+      "positives": 11,
+      "precision": 36.36,
+      "recall": 36.36,
+      "alerts_per_100": 1.43
+    },
+    "persistence": {
+      "n": 768,
+      "tp": 0,
+      "fp": 0,
+      "fn": 11,
+      "tn": 757,
+      "positives": 11,
+      "precision": null,
+      "recall": 0.0,
+      "alerts_per_100": 0.0
+    },
+    "thresholds": [
+      {
+        "threshold": 20,
+        "n": 768,
+        "tp": 12,
+        "fp": 4,
+        "fn": 0,
+        "tn": 752,
+        "positives": 12,
+        "precision": 75.0,
+        "recall": 100.0,
+        "alerts_per_100": 2.08
+      },
+      {
+        "threshold": 30,
+        "n": 768,
+        "tp": 12,
+        "fp": 2,
+        "fn": 0,
+        "tn": 754,
+        "positives": 12,
+        "precision": 85.71,
+        "recall": 100.0,
+        "alerts_per_100": 1.82
+      },
+      {
+        "threshold": 40,
+        "n": 768,
+        "tp": 10,
+        "fp": 0,
+        "fn": 2,
+        "tn": 756,
+        "positives": 12,
+        "precision": 100.0,
+        "recall": 83.33,
+        "alerts_per_100": 1.3
+      },
+      {
+        "threshold": 50,
+        "n": 768,
+        "tp": 6,
+        "fp": 0,
+        "fn": 6,
+        "tn": 756,
+        "positives": 12,
+        "precision": 100.0,
+        "recall": 50.0,
+        "alerts_per_100": 0.78
+      },
+      {
+        "threshold": 60,
+        "n": 768,
+        "tp": 6,
+        "fp": 0,
+        "fn": 6,
+        "tn": 756,
+        "positives": 12,
+        "precision": 100.0,
+        "recall": 50.0,
+        "alerts_per_100": 0.78
+      },
+      {
+        "threshold": 70,
+        "n": 768,
+        "tp": 2,
+        "fp": 0,
+        "fn": 10,
+        "tn": 756,
+        "positives": 12,
+        "precision": 100.0,
+        "recall": 16.67,
+        "alerts_per_100": 0.26
+      },
+      {
+        "threshold": 80,
+        "n": 768,
+        "tp": 2,
+        "fp": 0,
+        "fn": 10,
+        "tn": 756,
+        "positives": 12,
+        "precision": 100.0,
+        "recall": 16.67,
+        "alerts_per_100": 0.26
+      }
+    ]
+  },
+  "holdout": {
+    "first": "2026-01-07T00:00:00+00:00",
+    "last": "2026-01-09T21:00:00+00:00",
+    "requests": 576,
+    "withheld": 2,
+    "unissued": 6,
+    "pending": 3,
+    "issued_coverage": 98.96,
+    "review_coverage": 99.65,
+    "detection": {
+      "n": 574,
+      "tp": 7,
+      "fp": 0,
+      "fn": 5,
+      "tn": 562,
+      "positives": 12,
+      "precision": 100.0,
+      "recall": 58.33,
+      "alerts_per_100": 1.22
+    },
+    "forecast": {
+      "n": 567,
+      "tp": 1,
+      "fp": 6,
+      "fn": 6,
+      "tn": 554,
+      "positives": 7,
+      "precision": 14.29,
+      "recall": 14.29,
+      "alerts_per_100": 1.23
+    },
+    "persistence": {
+      "n": 567,
+      "tp": 0,
+      "fp": 0,
+      "fn": 7,
+      "tn": 560,
+      "positives": 7,
+      "precision": null,
+      "recall": 0.0,
+      "alerts_per_100": 0.0
+    },
+    "common_coverage": 98.26,
+    "extra_exclusions": 1,
+    "paired": {
+      "persistence": {
+        "n": 566,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7,
+        "tn": 559,
+        "positives": 7,
+        "precision": null,
+        "recall": 0.0,
+        "alerts_per_100": 0.0
+      },
+      "original": {
+        "n": 566,
+        "tp": 1,
+        "fp": 6,
+        "fn": 6,
+        "tn": 553,
+        "positives": 7,
+        "precision": 14.29,
+        "recall": 14.29,
+        "alerts_per_100": 1.24
+      },
+      "slope": {
+        "n": 566,
+        "tp": 5,
+        "fp": 17,
+        "fn": 2,
+        "tn": 542,
+        "positives": 7,
+        "precision": 22.73,
+        "recall": 71.43,
+        "alerts_per_100": 3.89
+      }
+    }
+  },
+  "reference": {
+    "first": "2026-01-11T00:00:00+00:00",
+    "last": "2026-01-16T00:00:00+00:00",
+    "requests": 984,
+    "withheld": 2,
+    "unissued": 5,
+    "pending": 26,
+    "issued_coverage": 99.49,
+    "review_coverage": 99.8,
+    "detection": {
+      "n": 982,
+      "tp": 12,
+      "fp": 0,
+      "fn": 25,
+      "tn": 945,
+      "positives": 37,
+      "precision": 100.0,
+      "recall": 32.43,
+      "alerts_per_100": 1.22
+    },
+    "forecast": {
+      "n": 953,
+      "tp": 6,
+      "fp": 12,
+      "fn": 12,
+      "tn": 923,
+      "positives": 18,
+      "precision": 33.33,
+      "recall": 33.33,
+      "alerts_per_100": 1.89
+    },
+    "persistence": {
+      "n": 953,
+      "tp": 0,
+      "fp": 0,
+      "fn": 18,
+      "tn": 935,
+      "positives": 18,
+      "precision": null,
+      "recall": 0.0,
+      "alerts_per_100": 0.0
+    },
+    "errors": {
+      "miss": {
+        "split": "reference",
+        "device": "P-023",
+        "cutoff": "2026-01-11T00:00:00+00:00",
+        "priority": 0.0,
+        "temperature": 57.41,
+        "prior_1h": 58.24,
+        "prior_3h": 58.7,
+        "target_at": "2026-01-11T03:00:00+00:00",
+        "original": false,
+        "slope": false,
+        "label": false,
+        "target_c": 60.64,
+        "rise": true
+      },
+      "false_alarm": {
+        "split": "reference",
+        "device": "P-008",
+        "cutoff": "2026-01-11T06:00:00+00:00",
+        "priority": 41.7,
+        "temperature": 65.99,
+        "prior_1h": 64.69,
+        "prior_3h": 61.91,
+        "target_at": "2026-01-11T09:00:00+00:00",
+        "original": true,
+        "slope": true,
+        "label": true,
+        "target_c": 67.32,
+        "rise": false
+      }
+    }
+  }
+}

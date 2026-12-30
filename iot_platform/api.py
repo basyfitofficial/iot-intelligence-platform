@@ -8,8 +8,9 @@ from fastapi.responses import JSONResponse
 from pydantic import AwareDatetime
 
 from .contracts import DATA, DEVICES, FEATURED, Device, Record, Request, site
-from .retrieval import Query
-from .service import Run, answer, assess
+from .knowledge import Answer, respond
+from .questions import Ask
+from .service import Run, assess
 from .tools import Readings, Window, get_device_window
 
 app = FastAPI(title="IoT Intelligence Platform", version="1.0")
@@ -56,10 +57,12 @@ def assessment(request: Request) -> Run:
 
 
 @app.post("/v1/knowledge/query", responses={422: {"model": Problem}})
-def knowledge(request: Query):
-    run = assess(Request(device=request.device, cutoff=request.cutoff), explain=False)
-    hits, exp = answer(run, request.question, request.lexical, limit=request.limit)
-    return {"passages": hits, "explanation": exp, "decision": run.decision.status}
+def knowledge(request: Ask) -> Answer:
+    run = assess(
+        Request(device=request.device, cutoff=request.cutoff, scenario=request.scenario),
+        explain=False,
+    )
+    return respond(run, request)
 
 
 @app.get("/v1/evaluation")
