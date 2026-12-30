@@ -2,9 +2,9 @@
 
 **[Open live demo](https://basem-iot-intelligence.streamlit.app/)** · [Investigate P-017 directly](https://basem-iot-intelligence.streamlit.app/?device=P-017) · No account or API key needed
 
-**Created by Basem Moustafa** · Independent engineering portfolio · [Source](https://github.com/basyfitofficial/iot-intelligence-platform) · [Pinned public baseline](https://github.com/basyfitofficial/iot-intelligence-platform/tree/8bf7f539f6cf10d983862b8c099c90d851c7e12f) · [Test suite](tests) · [Evaluation](data/demo/evaluation.json)
+**Created by Basem Moustafa** · Independent engineering portfolio · [Source](https://github.com/basyfitofficial/iot-intelligence-platform) · [Pinned evidence snapshot](https://github.com/basyfitofficial/iot-intelligence-platform/tree/8b9a5e858ef9219b0ded3c26c4a4ee81b3fe38bb) · [Test suite](tests) · [Evaluation](data/demo/evaluation.json)
 
-**Review build** · The links above open the published release. Run this checkout locally for the sprint changes and screenshots below. The preview preserves the public entry points and requires no model download.
+**Try the demo** · Select a pump, ask about a reading and follow its receipt through to the review decision. The hosted app uses synthetic data and requires no model download.
 
 **Which pump should an operations manager review first?** At 12:00 UTC on 15 January 2026, P-017 ranks first at **93.6/100**. Its median bearing temperature rose 12.40 °C and vibration rose 3.01 mm/s. Eleven comparable pumps provide context. An earlier inspection found no visible wear. The simulator supports a closer look, without diagnosing a fault.
 
@@ -128,7 +128,7 @@ python scripts/browser.py
 python -m scripts.review
 ```
 
-The optional SQLite and ledger commands require unused output names. The browser test needs installed Chrome and the app running on port 8543. The standard suite runs without Chrome, a model or credentials. The Python 3.13.12 review run passed 30 tests. One optional Ollama test was skipped in that run and passed separately. The Chrome checks exercise independent sessions, chart selection, pump changes, failure controls, cost inputs, reset and JSON downloads. The extended check targets the local review build. [GitHub Actions](https://github.com/basyfitofficial/iot-intelligence-platform/actions) lists any remote runs separately.
+The optional SQLite and ledger commands require unused output names. The browser test needs installed Chrome and the app running on port 8543. The standard suite runs without Chrome, a model or credentials. The Python 3.13.12 review run passed 30 tests. One optional Ollama test was skipped in that run and passed separately. The Chrome checks exercise independent sessions, chart selection, pump changes, failure controls, cost inputs, reset and JSON downloads. The extended check targets a local Streamlit server. [GitHub Actions](https://github.com/basyfitofficial/iot-intelligence-platform/actions) lists any remote runs separately.
 
 ## Measured limits
 

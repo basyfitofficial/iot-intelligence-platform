@@ -9,7 +9,7 @@ from .views import math_detail, sources
 
 REPO = "https://github.com/basyfitofficial/iot-intelligence-platform"
 LIVE = "https://basem-iot-intelligence.streamlit.app/"
-VERSION = "8bf7f539f6cf10d983862b8c099c90d851c7e12f"
+VERSION = "8b9a5e858ef9219b0ded3c26c4a4ee81b3fe38bb"
 
 
 def diagram(labels, caption):
@@ -30,7 +30,7 @@ def links():
         f"[Source repository]({REPO}) · [Pinned tests]({REPO}/tree/{VERSION}/tests) · [Failure tests]({REPO}/blob/{VERSION}/tests/test_knowledge.py) · [Remote CI status]({REPO}/actions)"
     )
     st.caption(
-        f"Pinned public source snapshot {VERSION[:7]} · Review build revision unavailable at runtime. Sprint changes await publication. Check Actions for remote status."
+        f"Pinned public source snapshot {VERSION[:7]} · Runtime commit unavailable. Check GitHub Actions for remote status."
     )
     st.link_button("Public release · fleet overview", LIVE)
     st.markdown(f"[Public release · featured investigation]({LIVE}?device=P-017)")
@@ -136,9 +136,7 @@ def architecture(r):
             )
         st.json(json.loads((DATA / "mcp.json").read_text()))
     st.markdown("### Implementation matrix")
-    st.caption(
-        f"Matrix links target public revision {VERSION[:7]}. The review checkout adds iot_platform/knowledge.py, session.py, evaluation/comparison.py and evaluation/answers.py."
-    )
+    st.caption(f"Each source and test link opens the same verified snapshot at {VERSION[:7]}.")
     st.caption(
         "A tool reads scoped data. A specialist computes a finding. The orchestrator schedules both. A constrained LLM selects IDs. A validator checks the choices before presenting source text."
     )
@@ -151,7 +149,11 @@ def architecture(r):
         ("MCP", "mcp_client", "mcp", "Recorded tool exchange"),
         ("API", "api", "api", "ASGI response above"),
         ("Evaluation", "evaluation/__main__", "evaluation", "Held-out replay"),
-        ("Impact", "impact", "pipeline", "$2,500 modeled"),
+        ("Grounded answers", "knowledge", "answers", "Receipt and median"),
+        ("Pump context", "session", "ui", "Pump changes and replay reset"),
+        ("Forecast comparison", "evaluation/comparison", "analysis", "Matched holdout"),
+        ("Assistant evaluation", "evaluation/answers", "answers", "Answers and abstentions"),
+        ("Impact", "impact", "analysis", "Break-even and alert costs"),
         ("Interface", "views", "ui", "Scenario reset"),
     ]:
         st.markdown(
