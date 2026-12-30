@@ -1,3 +1,4 @@
+# Python 3.13 runtime for Streamlit Cloud. Install requirements-dev.txt for tests.
 altair==6.4.0
 annotated-doc==0.0.7
 annotated-types==0.9.0
